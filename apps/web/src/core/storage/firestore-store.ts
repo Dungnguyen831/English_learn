@@ -23,9 +23,9 @@ import {
 } from "@english-learn/domain";
 import { MOCK_MEDIA_CLIPS } from "@english-learn/db/seed";
 import {
-  db,
   handleFirestoreError,
   OperationType,
+  requireDb,
 } from "../firebase/firebase";
 import { getTodayIsoDate } from "../lib/labels";
 
@@ -117,6 +117,7 @@ function buildStarterFsrsCards(uid: string): Array<FsrsCard & { ownerId: string 
 }
 
 export async function ensureUserSeededFirestore(user: User): Promise<void> {
+  const db = requireDb();
   const userPath = `users/${user.uid}`;
   const userRef = doc(db, "users", user.uid);
   const today = getTodayIsoDate();
@@ -188,6 +189,7 @@ export async function recordScrambleOutcomeFirestore(
   user: User,
   input: RecordScrambleOutcomeInput
 ): Promise<{ nextCard: FsrsCard; profile: UserProgressProfile }> {
+  const db = requireDb();
   const now = new Date();
   const nowIso = now.toISOString();
   const today = getTodayIsoDate();
@@ -315,6 +317,7 @@ export async function recordScrambleOutcomeFirestore(
 }
 
 export async function resetUserProgressFirestore(user: User): Promise<void> {
+  const db = requireDb();
   const today = getTodayIsoDate();
   const nowIso = new Date().toISOString();
 

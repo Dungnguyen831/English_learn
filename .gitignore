@@ -5,6 +5,8 @@ dist
 .env
 .env.local
 .env.*.local
+firebase-applet-config.json
+apps/web/src/core/firebase/firebase-applet-config.json
 *.tsbuildinfo
 coverage
 .DS_Store

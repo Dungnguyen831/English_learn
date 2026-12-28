@@ -85,6 +85,14 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   // Gate all Firestore listeners strictly inside onAuthStateChanged
   useEffect(() => {
+    if (!auth || !db) {
+      setAuthReady(true);
+      setDataLoaded(true);
+      return;
+    }
+
+    const activeAuth = auth;
+    const activeDb = db;
     let unsubProfile: Unsubscribe | null = null;
     let unsubSessions: Unsubscribe | null = null;
     let unsubCards: Unsubscribe | null = null;
@@ -98,7 +106,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       unsubCards = null;
     };
 
-    const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
+    const unsubAuth = onAuthStateChanged(activeAuth, (nextUser) => {
       cleanupDataListeners();
       setUser(nextUser);
       setAuthReady(true);
@@ -130,7 +138,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
       const userPath = `users/${nextUser.uid}`;
       unsubProfile = onSnapshot(
-        doc(db, "users", nextUser.uid),
+        doc(activeDb, "users", nextUser.uid),
         (snap) => {
           if (snap.exists()) {
             setProfile(snap.data() as UserProgressProfile);
@@ -147,7 +155,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
       unsubSessions = onSnapshot(
         query(
-          collection(db, "game_sessions"),
+          collection(activeDb, "game_sessions"),
           where("ownerId", "==", nextUser.uid)
         ),
         (snap) => {
@@ -167,7 +175,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
       unsubCards = onSnapshot(
         query(
-          collection(db, "fsrs_cards"),
+          collection(activeDb, "fsrs_cards"),
           where("ownerId", "==", nextUser.uid)
         ),
         (snap) => {
@@ -191,6 +199,11 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async (): Promise<User | null> => {
     if (typeof window === "undefined") return null;
+
+    if (!auth) {
+      setAuthError("Chưa cấu hình biến môi trường đăng nhập cho ứng dụng.");
+      return null;
+    }
 
     const standaloneUrl = new URL(window.location.href);
     if (standaloneUrl.hostname === "127.0.0.1") {
@@ -234,6 +247,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOutUser = useCallback(async () => {
+    if (!auth) return;
     await signOut(auth);
   }, []);
 
