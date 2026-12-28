@@ -4,7 +4,7 @@ import { LogIn, RotateCcw } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import type { PhenomenonType } from "@english-learn/domain";
 import { useFirebase } from "@/core/firebase/FirebaseProvider";
-import { PHENOMENON_LABELS } from "@/core/lib/labels";
+import { GAME_MODE_LABELS, PHENOMENON_LABELS } from "@/core/lib/labels";
 import { resetUserProgressFirestore } from "@/core/storage/firestore-store";
 import { MicButton } from "@/core/ui";
 import styles from "./ProfileView.module.css";
@@ -164,18 +164,19 @@ export function ProfileView() {
         {sessions.length === 0 ? (
           <p style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
             {user
-              ? "Chưa có lượt chơi nào. Hãy hoàn thành 1 câu Subtitle Scramble để xem thống kê chi tiết."
-              : "Đăng nhập Google và hoàn thành 1 câu Subtitle Scramble để lưu lịch sử tại đây."}
+              ? "Chưa có lượt chơi nào. Hãy hoàn thành 1 câu Scramble, Sniper hoặc Shadowing để xem thống kê chi tiết."
+              : "Đăng nhập Google và hoàn thành 1 câu luyện để lưu lịch sử tại đây."}
           </p>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <caption className="visually-hidden">
-                Các lượt chơi Subtitle Scramble đã lưu
+                Các lượt chơi đã lưu
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Đoạn thoại</th>
+                  <th scope="col">Chế độ</th>
                   <th scope="col">Kết quả</th>
                   <th scope="col">Điểm</th>
                   <th scope="col">Chính xác</th>
@@ -187,13 +188,16 @@ export function ProfileView() {
                 {sessions.slice(0, 12).map((s) => (
                   <tr key={s.id}>
                     <td lang="en">{s.clipTitle}</td>
+                    <td className="font-mono" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                      {GAME_MODE_LABELS[s.mode]?.short ?? s.mode}
+                    </td>
                     <td>
                       <span
                         className={
                           s.outcome === "win" ? styles.winBadge : styles.lossBadge
                         }
                       >
-                        {s.outcome === "win" ? "Đúng" : "Sai"}
+                        {s.outcome === "win" ? "Đạt" : "Luyện lại"}
                       </span>
                     </td>
                     <td className="tabular-nums font-mono">{s.score}</td>

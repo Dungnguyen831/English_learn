@@ -52,13 +52,22 @@ export function BossFightView() {
         </div>
 
         {user ? (
-          <Link
-            href="/play/subtitle-scramble/session?source=boss"
-            className={styles.primaryBtn}
-          >
-            <Play size={16} fill="currentColor" aria-hidden="true" />
-            <span>Đánh Boss ngay</span>
-          </Link>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <Link
+              href="/play/subtitle-scramble/session?source=boss"
+              className={styles.primaryBtn}
+            >
+              <Play size={16} fill="currentColor" aria-hidden="true" />
+              <span>Đánh Boss ngay</span>
+            </Link>
+            <Link
+              href="/play/connected-speech-sniper/session?source=boss"
+              className={styles.playBtn}
+            >
+              <span>Đánh Boss kiểu Sniper</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
         ) : (
           <button
             type="button"

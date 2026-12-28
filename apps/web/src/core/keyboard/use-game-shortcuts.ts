@@ -12,6 +12,8 @@ export interface GameShortcutHandlers {
   onHint: () => void;
   onEnter: () => void;
   onEscape: () => void;
+  onFocusWindow?: () => void;
+  onVoiceToggle?: () => void;
   onToggleHelp?: () => void;
 }
 
@@ -85,6 +87,16 @@ export function useGameShortcuts(handlers: GameShortcutHandlers, active = true):
       if (e.key === "Enter") {
         e.preventDefault();
         handlers.onEnter();
+        return;
+      }
+      if (lower === "f" && handlers.onFocusWindow) {
+        e.preventDefault();
+        handlers.onFocusWindow();
+        return;
+      }
+      if (lower === "v" && handlers.onVoiceToggle) {
+        e.preventDefault();
+        handlers.onVoiceToggle();
         return;
       }
       if (e.key === "?" && handlers.onToggleHelp) {

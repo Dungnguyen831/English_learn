@@ -144,31 +144,37 @@ export function DashboardView() {
             </p>
           </Link>
 
-          <div className={styles.modeCard}>
+          <Link
+            href="/play/connected-speech-sniper/session"
+            className={`${styles.modeCard} ${styles.modeCardLive}`}
+          >
             <div className={styles.modeTop}>
               <span className={styles.modeIcon} aria-hidden="true">
                 <Crosshair size={16} />
               </span>
-              <span className={styles.modeStatusSoon}>Sắp mở</span>
+              <span className={styles.modeStatusLive}>Chơi ngay</span>
             </div>
             <h3 className={styles.modeTitle}>Connected Speech Sniper</h3>
             <p className={styles.modeDesc}>
               Đục lỗ đúng cụm nối âm/giảm âm (whaddaya, didja, lemme) để luyện bắt âm.
             </p>
-          </div>
+          </Link>
 
-          <div className={styles.modeCard}>
+          <Link
+            href="/play/shadowing-rhythm/session"
+            className={`${styles.modeCard} ${styles.modeCardLive}`}
+          >
             <div className={styles.modeTop}>
               <span className={styles.modeIcon} aria-hidden="true">
                 <Mic size={16} />
               </span>
-              <span className={styles.modeStatusSoon}>Sắp mở</span>
+              <span className={styles.modeStatusLive}>Chơi ngay</span>
             </div>
             <h3 className={styles.modeTitle}>Shadowing Rhythm</h3>
             <p className={styles.modeDesc}>
               Nói đuổi theo nhịp sóng âm nhân vật, chấm tốc độ WPM và độ khớp từ khóa.
             </p>
-          </div>
+          </Link>
 
           <div className={styles.modeCard}>
             <div className={styles.modeTop}>

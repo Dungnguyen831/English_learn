@@ -23,6 +23,9 @@ export class ClipAudioEngine {
   private isPlaying = false;
   private playbackRate: 0.75 | 1 | 1.15 = 1;
   private currentTimeMs = 0;
+  private actualDurationMs: number | null = null;
+  private stopAtMs: number | null = null;
+  private mediaLoadFailed = false;
   private rafId: number | null = null;
   private lastTickAt = 0;
   private audioEl: HTMLAudioElement | null = null;
@@ -36,6 +39,10 @@ export class ClipAudioEngine {
     };
   }
 
+  private getDurationMs(): number {
+    return this.actualDurationMs ?? this.clip?.durationMs ?? 3600;
+  }
+
   private emit(): void {
     const snap = this.getSnapshot();
     for (const listener of this.listeners) {
@@ -44,7 +51,7 @@ export class ClipAudioEngine {
   }
 
   getSnapshot(): PlaybackSnapshot {
-    const durationMs = this.clip?.durationMs ?? 3600;
+    const durationMs = this.getDurationMs();
     return {
       isPlaying: this.isPlaying,
       progress: durationMs > 0 ? Math.min(1, Math.max(0, this.currentTimeMs / durationMs)) : 0,
@@ -58,16 +65,39 @@ export class ClipAudioEngine {
     this.stop();
     this.clip = clip;
     this.currentTimeMs = 0;
+    this.actualDurationMs = null;
+    this.stopAtMs = null;
+    this.mediaLoadFailed = false;
+
     if (typeof window !== "undefined" && clip.audioUrl) {
-      this.audioEl = new Audio(clip.audioUrl);
-      this.audioEl.preservesPitch = true;
-      this.audioEl.playbackRate = this.playbackRate;
-      this.audioEl.onended = () => {
+      const audio = new Audio(clip.audioUrl);
+      audio.preload = "auto";
+      audio.preservesPitch = true;
+      audio.playbackRate = this.playbackRate;
+
+      audio.onloadedmetadata = () => {
+        if (this.audioEl !== audio) return;
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          this.actualDurationMs = Math.round(audio.duration * 1000);
+          this.emit();
+        }
+      };
+
+      audio.onerror = () => {
+        if (this.audioEl !== audio) return;
+        this.mediaLoadFailed = true;
+      };
+
+      audio.onended = () => {
+        if (this.audioEl !== audio) return;
         this.isPlaying = false;
-        this.currentTimeMs = clip.durationMs;
+        this.stopAtMs = null;
+        this.currentTimeMs = this.getDurationMs();
         this.stopRaf();
         this.emit();
       };
+
+      this.audioEl = audio;
     } else {
       this.audioEl = null;
     }
@@ -82,8 +112,8 @@ export class ClipAudioEngine {
     if (this.isPlaying) {
       const resumeMs = this.currentTimeMs;
       this.stopSpeech();
-      if (!this.audioEl) {
-        this.speakFromRatio(resumeMs / Math.max(1, this.clip?.durationMs ?? 1));
+      if (!this.audioEl || this.mediaLoadFailed) {
+        this.speakFromRatio(resumeMs / Math.max(1, this.getDurationMs()));
       }
     }
     this.emit();
@@ -98,35 +128,71 @@ export class ClipAudioEngine {
     return next;
   }
 
-  play(fromMs?: number): void {
+  play(fromMs?: number, stopAtMs?: number): void {
     if (!this.clip) return;
+    const durationMs = this.getDurationMs();
+    this.stopAtMs =
+      stopAtMs !== undefined
+        ? Math.max(0, Math.min(durationMs, stopAtMs))
+        : null;
+
     if (fromMs !== undefined) {
-      this.currentTimeMs = Math.max(0, Math.min(this.clip.durationMs, fromMs));
-    } else if (this.currentTimeMs >= this.clip.durationMs - 60) {
+      this.currentTimeMs = Math.max(0, Math.min(durationMs, fromMs));
+    } else if (this.currentTimeMs >= durationMs - 60) {
       this.currentTimeMs = 0;
     }
 
     this.isPlaying = true;
     this.lastTickAt = performance.now();
 
-    if (this.audioEl) {
-      this.audioEl.currentTime = this.currentTimeMs / 1000;
-      this.audioEl.playbackRate = this.playbackRate;
-      void this.audioEl.play().catch(() => {
-        // fallback silently to clock + TTS if media blocked
-        this.speakFromRatio(this.currentTimeMs / Math.max(1, this.clip!.durationMs));
+    if (this.audioEl && !this.mediaLoadFailed) {
+      const activeAudio = this.audioEl;
+      try {
+        activeAudio.currentTime = this.currentTimeMs / 1000;
+      } catch {
+        // Ignore seek errors before metadata is ready
+      }
+      activeAudio.playbackRate = this.playbackRate;
+      void activeAudio.play().catch((err: unknown) => {
+        if (this.audioEl !== activeAudio) return;
+        const errName =
+          err && typeof err === "object" && "name" in err
+            ? String((err as { name: unknown }).name)
+            : "";
+        if (errName === "NotAllowedError" || errName === "AbortError") {
+          // Browser autoplay policy blocked playback; pause cleanly rather than overlapping TTS.
+          this.isPlaying = false;
+          this.stopAtMs = null;
+          this.stopRaf();
+          this.emit();
+          return;
+        }
+        // Only fall back to SpeechSynthesis if the audio resource itself failed.
+        this.mediaLoadFailed = true;
+        if (this.isPlaying) {
+          this.speakFromRatio(this.currentTimeMs / Math.max(1, this.getDurationMs()));
+        }
       });
     } else {
-      this.speakFromRatio(this.currentTimeMs / Math.max(1, this.clip.durationMs));
+      this.speakFromRatio(this.currentTimeMs / Math.max(1, durationMs));
     }
 
     this.startRaf();
     this.emit();
   }
 
+  playRange(startMs: number, endMs: number): void {
+    if (!this.clip) return;
+    const durationMs = this.getDurationMs();
+    const safeStart = Math.max(0, Math.min(durationMs, startMs));
+    const safeEnd = Math.max(safeStart + 250, Math.min(durationMs, endMs));
+    this.play(safeStart, safeEnd);
+  }
+
   pause(): void {
     if (!this.isPlaying) return;
     this.isPlaying = false;
+    this.stopAtMs = null;
     this.stopRaf();
     if (this.audioEl) {
       this.audioEl.pause();
@@ -144,15 +210,21 @@ export class ClipAudioEngine {
   }
 
   replay(): void {
+    this.stopAtMs = null;
     this.play(0);
   }
 
   seekToRatio(ratio: number, autoPlay = true): void {
     if (!this.clip) return;
     const clamped = Math.max(0, Math.min(1, ratio));
-    this.currentTimeMs = clamped * this.clip.durationMs;
-    if (this.audioEl) {
-      this.audioEl.currentTime = this.currentTimeMs / 1000;
+    this.currentTimeMs = clamped * this.getDurationMs();
+    this.stopAtMs = null;
+    if (this.audioEl && !this.mediaLoadFailed) {
+      try {
+        this.audioEl.currentTime = this.currentTimeMs / 1000;
+      } catch {
+        // Ignore seek errors before metadata is ready
+      }
     }
     if (autoPlay) {
       this.play(this.currentTimeMs);
@@ -164,10 +236,15 @@ export class ClipAudioEngine {
 
   stop(): void {
     this.isPlaying = false;
+    this.stopAtMs = null;
     this.stopRaf();
     if (this.audioEl) {
       this.audioEl.pause();
-      this.audioEl.currentTime = 0;
+      try {
+        this.audioEl.currentTime = 0;
+      } catch {
+        // Ignore reset error
+      }
     }
     this.stopSpeech();
     this.currentTimeMs = 0;
@@ -176,6 +253,12 @@ export class ClipAudioEngine {
 
   dispose(): void {
     this.stop();
+    if (this.audioEl) {
+      this.audioEl.onloadedmetadata = null;
+      this.audioEl.onerror = null;
+      this.audioEl.onended = null;
+      this.audioEl = null;
+    }
     this.listeners.clear();
   }
 
@@ -183,7 +266,7 @@ export class ClipAudioEngine {
     this.stopRaf();
     const tick = (now: number) => {
       if (!this.isPlaying || !this.clip) return;
-      if (this.audioEl && !this.audioEl.paused) {
+      if (this.audioEl && !this.mediaLoadFailed && !this.audioEl.paused) {
         this.currentTimeMs = this.audioEl.currentTime * 1000;
       } else {
         const dt = (now - this.lastTickAt) * this.playbackRate;
@@ -191,9 +274,24 @@ export class ClipAudioEngine {
       }
       this.lastTickAt = now;
 
-      if (this.currentTimeMs >= this.clip.durationMs) {
-        this.currentTimeMs = this.clip.durationMs;
+      if (this.stopAtMs !== null && this.currentTimeMs >= this.stopAtMs) {
+        this.currentTimeMs = this.stopAtMs;
         this.isPlaying = false;
+        this.stopAtMs = null;
+        if (this.audioEl) {
+          this.audioEl.pause();
+        }
+        this.stopSpeech();
+        this.stopRaf();
+        this.emit();
+        return;
+      }
+
+      const durationMs = this.getDurationMs();
+      if (this.currentTimeMs >= durationMs) {
+        this.currentTimeMs = durationMs;
+        this.isPlaying = false;
+        this.stopAtMs = null;
         this.stopRaf();
         this.emit();
         return;

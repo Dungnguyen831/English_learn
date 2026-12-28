@@ -35,6 +35,7 @@ export interface ConnectedSpeechFeature {
   ipaSpoken: string;
   phenomenon: PhenomenonType;
   explanationVi: string;
+  sniperDistractors?: string[];
 }
 
 export interface DistractorOption {

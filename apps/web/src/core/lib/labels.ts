@@ -1,4 +1,35 @@
-import type { PhenomenonType } from "@english-learn/domain";
+import type { GameMode, PhenomenonType } from "@english-learn/domain";
+
+export const GAME_MODE_LABELS: Record<
+  GameMode,
+  { label: string; short: string; routeSlug: string }
+> = {
+  subtitle_scramble: {
+    label: "Subtitle Scramble",
+    short: "Scramble",
+    routeSlug: "subtitle-scramble",
+  },
+  connected_speech_sniper: {
+    label: "Connected Speech Sniper",
+    short: "Sniper",
+    routeSlug: "connected-speech-sniper",
+  },
+  shadowing_rhythm: {
+    label: "Shadowing Rhythm",
+    short: "Shadowing",
+    routeSlug: "shadowing-rhythm",
+  },
+  npc_survival: {
+    label: "NPC Survival Quest",
+    short: "NPC Quest",
+    routeSlug: "npc-survival",
+  },
+  boss_fight: {
+    label: "Boss Fight",
+    short: "Boss",
+    routeSlug: "boss-fight",
+  },
+};
 
 export const PHENOMENON_LABELS: Record<PhenomenonType, { label: string; short: string; tip: string }> = {
   flap_t: {

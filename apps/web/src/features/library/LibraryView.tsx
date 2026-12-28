@@ -1,5 +1,7 @@
 "use client";
 
+import { Crosshair, Mic, Play, Shuffle } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   sortDueBossCards,
@@ -9,11 +11,23 @@ import {
 } from "@english-learn/domain";
 import { MOCK_MEDIA_CLIPS, MOCK_NPC_QUESTS } from "@english-learn/db/seed";
 import { useFirebase } from "@/core/firebase/FirebaseProvider";
-import { PHENOMENON_LABELS } from "@/core/lib/labels";
-import { GameCard } from "@/core/ui";
+import { GAME_MODE_LABELS, PHENOMENON_LABELS } from "@/core/lib/labels";
+import { GameCard, type PlayableCardMode } from "@/core/ui";
 import styles from "./LibraryView.module.css";
 
+const MODE_OPTIONS: Array<{
+  id: PlayableCardMode;
+  label: string;
+  Icon: typeof Shuffle;
+}> = [
+  { id: "subtitle_scramble", label: "Scramble", Icon: Shuffle },
+  { id: "connected_speech_sniper", label: "Sniper", Icon: Crosshair },
+  { id: "shadowing_rhythm", label: "Shadowing", Icon: Mic },
+];
+
 export function LibraryView() {
+  const [selectedMode, setSelectedMode] =
+    useState<PlayableCardMode>("subtitle_scramble");
   const [search, setSearch] = useState("");
   const [cefr, setCefr] = useState<CefrLevel | "ALL">("ALL");
   const [accent, setAccent] = useState<AccentType | "ALL">("ALL");
@@ -28,12 +42,12 @@ export function LibraryView() {
   const bestScoreBySlug = useMemo(() => {
     const map = new Map<string, number>();
     for (const s of sessions) {
-      if (s.outcome === "win") {
+      if (s.outcome === "win" && s.mode === selectedMode) {
         map.set(s.clipSlug, Math.max(map.get(s.clipSlug) ?? 0, s.score));
       }
     }
     return map;
-  }, [sessions]);
+  }, [selectedMode, sessions]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -49,14 +63,45 @@ export function LibraryView() {
     });
   }, [search, cefr, accent, tag]);
 
+  const activeModeMeta = GAME_MODE_LABELS[selectedMode];
+
   return (
     <div className={styles.page}>
       <header>
         <h1 className={styles.heading}>Kho màn chơi</h1>
         <p className={styles.subheading}>
-          Chọn đoạn thoại theo trình độ, giọng đọc và kỹ thuật nối âm muốn luyện sâu.
+          Chọn chế độ chơi rồi lọc đoạn thoại theo trình độ, giọng đọc US/UK và kỹ thuật nối âm.
         </p>
       </header>
+
+      <div className={styles.modeBar}>
+        <div className={styles.modeTabs} role="tablist" aria-label="Chọn chế độ luyện">
+          {MODE_OPTIONS.map(({ id, label, Icon }) => {
+            const active = selectedMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedMode(id)}
+                className={`${styles.modeTab} ${active ? styles.modeTabActive : ""}`.trim()}
+              >
+                <Icon size={14} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <Link
+          href={`/play/${activeModeMeta.routeSlug}/session`}
+          className={styles.sessionLink}
+        >
+          <Play size={14} fill="currentColor" aria-hidden="true" />
+          <span>Phiên 5 câu {activeModeMeta.short}</span>
+        </Link>
+      </div>
 
       <section className={styles.filters} aria-label="Bộ lọc kho màn chơi">
         <div className={`${styles.field} ${styles.searchField}`}>
@@ -142,6 +187,7 @@ export function LibraryView() {
                 clip={clip}
                 status={status}
                 bestScore={best}
+                mode={selectedMode}
               />
             );
           })}

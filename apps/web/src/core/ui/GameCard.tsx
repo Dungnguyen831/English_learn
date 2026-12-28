@@ -1,17 +1,29 @@
 import type { MediaClip } from "@english-learn/domain";
 import { ArrowRight, CheckCircle2, Flame } from "lucide-react";
 import Link from "next/link";
-import { PHENOMENON_LABELS } from "../lib/labels";
+import { GAME_MODE_LABELS, PHENOMENON_LABELS } from "../lib/labels";
 import { AudioWaveform } from "./AudioWaveform";
 import styles from "./GameCard.module.css";
+
+export type PlayableCardMode =
+  | "subtitle_scramble"
+  | "connected_speech_sniper"
+  | "shadowing_rhythm";
 
 interface GameCardProps {
   clip: MediaClip;
   status?: "new" | "due" | "mastered";
   bestScore?: number;
+  mode?: PlayableCardMode;
 }
 
-export function GameCard({ clip, status = "new", bestScore }: GameCardProps) {
+export function GameCard({
+  clip,
+  status = "new",
+  bestScore,
+  mode = "subtitle_scramble",
+}: GameCardProps) {
+  const modeMeta = GAME_MODE_LABELS[mode];
   return (
     <article className={styles.card}>
       <div className={styles.topRow}>
@@ -58,10 +70,10 @@ export function GameCard({ clip, status = "new", bestScore }: GameCardProps) {
           <AudioWaveform peaks={clip.waveformPeaks} progress={0} compact />
         </div>
         <Link
-          href={`/play/subtitle-scramble/${clip.slug}`}
+          href={`/play/${modeMeta.routeSlug}/${clip.slug}`}
           className={styles.playLink}
         >
-          <span>Chơi ngay</span>
+          <span>{mode === "subtitle_scramble" ? "Chơi ngay" : modeMeta.short}</span>
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>

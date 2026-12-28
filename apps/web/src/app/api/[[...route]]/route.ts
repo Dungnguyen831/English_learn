@@ -60,6 +60,58 @@ app.get("/v1/clips/:slug", (c) => {
   return c.json({ item: clip });
 });
 
+app.post("/v1/stt/transcribe", async (c) => {
+  const providers = createProviders(process.env);
+  if (providers.stt.name === "mock-stt") {
+    return c.json(
+      {
+        error: "Server STT provider is not configured",
+        provider: providers.stt.name,
+      },
+      501
+    );
+  }
+
+  const form = await c.req.formData().catch(() => null);
+  if (!form) {
+    return c.json({ error: "Expected multipart/form-data payload" }, 400);
+  }
+
+  const audio = form.get("audio");
+  if (!(audio instanceof Blob) || audio.size === 0) {
+    return c.json({ error: "Missing audio file" }, 400);
+  }
+
+  if (audio.size > 10 * 1024 * 1024) {
+    return c.json({ error: "Audio file too large (max 10 MB)" }, 413);
+  }
+
+  const promptRaw = form.get("prompt");
+  const prompt = typeof promptRaw === "string" ? promptRaw.slice(0, 300) : undefined;
+  const audioBuffer = new Uint8Array(await audio.arrayBuffer());
+
+  try {
+    const result = await providers.stt.transcribe({
+      audio: audioBuffer,
+      mimeType: audio.type || "audio/webm",
+      language: "en",
+      promptHint: prompt,
+    });
+    return c.json({
+      text: result.text,
+      durationMs: result.durationMs,
+      provider: providers.stt.name,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "STT transcription failed";
+    return c.json({ error: message }, 502);
+  }
+});
+
 export function GET(request: Request) {
+  return app.fetch(request);
+}
+
+export function POST(request: Request) {
   return app.fetch(request);
 }

@@ -18,6 +18,7 @@ import {
   scheduleFsrsCard,
   type FsrsCard,
   type FsrsRating,
+  type GameMode,
   type GameSessionRecord,
   type PhenomenonType,
 } from "@english-learn/domain";
@@ -165,7 +166,8 @@ export async function ensureUserSeededFirestore(user: User): Promise<void> {
   }
 }
 
-export interface RecordScrambleOutcomeInput {
+export interface RecordGameOutcomeInput {
+  mode?: GameMode;
   clipId: string;
   clipSlug: string;
   clipTitle: string;
@@ -185,9 +187,11 @@ export interface RecordScrambleOutcomeInput {
   contextVi: string;
 }
 
-export async function recordScrambleOutcomeFirestore(
+export type RecordScrambleOutcomeInput = Omit<RecordGameOutcomeInput, "mode">;
+
+export async function recordGameOutcomeFirestore(
   user: User,
-  input: RecordScrambleOutcomeInput
+  input: RecordGameOutcomeInput
 ): Promise<{ nextCard: FsrsCard; profile: UserProgressProfile }> {
   const db = requireDb();
   const now = new Date();
@@ -201,7 +205,7 @@ export async function recordScrambleOutcomeFirestore(
     clientEventId: sessionId,
     ownerId: user.uid,
     userId: user.uid,
-    mode: "subtitle_scramble",
+    mode: input.mode ?? "subtitle_scramble",
     clipId: input.clipId.slice(0, 80),
     clipSlug: input.clipSlug.slice(0, 120),
     clipTitle: input.clipTitle.slice(0, 200),
@@ -314,6 +318,16 @@ export async function recordScrambleOutcomeFirestore(
   }
 
   return { nextCard: nextCardDoc, profile: updatedProfile };
+}
+
+export async function recordScrambleOutcomeFirestore(
+  user: User,
+  input: RecordScrambleOutcomeInput
+): Promise<{ nextCard: FsrsCard; profile: UserProgressProfile }> {
+  return recordGameOutcomeFirestore(user, {
+    ...input,
+    mode: "subtitle_scramble",
+  });
 }
 
 export async function resetUserProgressFirestore(user: User): Promise<void> {
