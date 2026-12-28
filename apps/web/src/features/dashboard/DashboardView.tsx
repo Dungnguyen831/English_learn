@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  BookOpen,
   Crosshair,
   MessageSquare,
   Mic,
@@ -105,7 +106,7 @@ export function DashboardView() {
       <section className={styles.section} aria-labelledby="modes-heading">
         <div className={styles.sectionHead}>
           <h2 id="modes-heading" className={styles.sectionTitle}>
-            5 Chế độ Arcade thực chiến
+            6 Chế độ Arcade thực chiến
           </h2>
         </div>
 
@@ -189,6 +190,22 @@ export function DashboardView() {
             <h3 className={styles.modeTitle}>NPC Survival Quest</h3>
             <p className={styles.modeDesc}>
               Nhập vai đối thoại giọng nói với AI có giới hạn lượt nói và điều kiện thắng.
+            </p>
+          </Link>
+
+          <Link
+            href="/vocab"
+            className={`${styles.modeCard} ${styles.modeCardLive}`}
+          >
+            <div className={styles.modeTop}>
+              <span className={styles.modeIcon} aria-hidden="true">
+                <BookOpen size={16} />
+              </span>
+              <span className={styles.modeStatusLive}>Chơi ngay</span>
+            </div>
+            <h3 className={styles.modeTitle}>Vocab Sprint</h3>
+            <p className={styles.modeDesc}>
+              32 cụm từ thực chiến US/UK qua 3 cấp độ thích ứng kèm Sổ từ cá nhân.
             </p>
           </Link>
         </div>

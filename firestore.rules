@@ -26,7 +26,7 @@ rules_version = '2';
 //   - clientEventId: string (required, 1..160 chars)
 //   - ownerId: string (required, 1..128 chars, == request.auth.uid)
 //   - userId: string (required, 1..128 chars, == request.auth.uid)
-//   - mode: string (required, enum: subtitle_scramble | connected_speech_sniper | shadowing_rhythm | npc_survival | boss_fight)
+//   - mode: string (required, enum: subtitle_scramble | connected_speech_sniper | shadowing_rhythm | npc_survival | boss_fight | vocab_sprint)
 //   - clipId: string (required, 1..80 chars)
 //   - clipSlug: string (required, 1..120 chars)
 //   - clipTitle: string (required, 1..200 chars)
@@ -154,7 +154,7 @@ service cloud.firestore {
     function isValidGameMode(mode) {
       return mode is string
         && mode.size() <= 40
-        && mode in ['subtitle_scramble', 'connected_speech_sniper', 'shadowing_rhythm', 'npc_survival', 'boss_fight'];
+        && mode in ['subtitle_scramble', 'connected_speech_sniper', 'shadowing_rhythm', 'npc_survival', 'boss_fight', 'vocab_sprint'];
     }
 
     function isValidGameOutcome(outcome) {

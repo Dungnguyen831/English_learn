@@ -67,6 +67,17 @@ export function BossFightView() {
               <span>Đánh Boss kiểu Sniper</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
+            {queue.some(
+              (c) => c.cardType === "vocab_chunk" && !c.clipId.startsWith("quest-")
+            ) ? (
+              <Link
+                href="/play/vocab-sprint/session?source=boss"
+                className={styles.playBtn}
+              >
+                <span>Ôn Boss Từ vựng</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            ) : null}
           </div>
         ) : (
           <button
@@ -90,6 +101,12 @@ export function BossFightView() {
                 : card.weaknessScore >= 50
                   ? styles.weakMid
                   : "";
+            const cardHref =
+              card.clipId.startsWith("vocab-") || card.clipId.startsWith("chunk-")
+                ? `/play/vocab-sprint/session?slug=${card.clipSlug}`
+                : card.clipId.startsWith("quest-")
+                  ? `/play/npc-survival/${card.clipSlug}`
+                  : `/play/subtitle-scramble/${card.clipSlug}`;
             return (
               <article key={card.id} className={styles.card}>
                 <div className={styles.cardMain}>
@@ -113,14 +130,7 @@ export function BossFightView() {
                   <span>S {card.stability.toFixed(1)}d</span>
                 </div>
 
-                <Link
-                  href={
-                    card.clipId.startsWith("quest-") || card.cardType === "vocab_chunk"
-                      ? `/play/npc-survival/${card.clipSlug}`
-                      : `/play/subtitle-scramble/${card.clipSlug}`
-                  }
-                  className={styles.playBtn}
-                >
+                <Link href={cardHref} className={styles.playBtn}>
                   <span>Xử lý</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>

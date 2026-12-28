@@ -43,6 +43,7 @@ import {
   ConnectedSpeechArc,
   IpaText,
   Keycap,
+  SaveChunkButton,
   TimerBar,
 } from "@/core/ui";
 import styles from "./SniperStage.module.css";
@@ -841,6 +842,16 @@ export function SniperStage({
               </div>
 
               <ConnectedSpeechArc feature={round.targetFeature} />
+
+              <div>
+                <SaveChunkButton
+                  chunk={round.targetFeature.writtenForm}
+                  ipa={round.targetFeature.ipaSpoken}
+                  meaningVi={round.clip.transcript.viMeaning}
+                  phenomenonTag={round.targetFeature.phenomenon}
+                  compact
+                />
+              </div>
 
               <div className={styles.actionRow}>
                 <button

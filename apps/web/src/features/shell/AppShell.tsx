@@ -3,6 +3,7 @@
 import {
   AudioWaveform,
   BarChart3,
+  BookOpen,
   ExternalLink,
   Flame,
   Home,
@@ -22,14 +23,16 @@ import styles from "./AppShell.module.css";
 interface NavItem {
   href: string;
   label: string;
+  mobileLabel?: string;
   icon: typeof Home;
   badgeKey?: "boss";
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Hôm nay", icon: Home },
-  { href: "/library", label: "Kho màn chơi", icon: Library },
-  { href: "/boss-fight", label: "Boss Fight", icon: ShieldAlert, badgeKey: "boss" },
+  { href: "/library", label: "Kho màn chơi", mobileLabel: "Kho", icon: Library },
+  { href: "/vocab", label: "Từ vựng", mobileLabel: "Từ vựng", icon: BookOpen },
+  { href: "/boss-fight", label: "Boss Fight", mobileLabel: "Boss", icon: ShieldAlert, badgeKey: "boss" },
   { href: "/profile", label: "Tiến độ", icon: BarChart3 },
 ];
 
@@ -231,7 +234,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={isActive ? "page" : undefined}
               >
                 <Icon size={18} aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{item.mobileLabel ?? item.label}</span>
                 {item.badgeKey === "boss" && dueCount > 0 ? (
                   <span className={styles.badgeDot}>{dueCount}</span>
                 ) : null}

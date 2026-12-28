@@ -332,6 +332,70 @@ export async function recordScrambleOutcomeFirestore(
   });
 }
 
+export async function saveVocabChunkFirestore(
+  user: User,
+  input: {
+    id: string;
+    slug: string;
+    chunk: string;
+    ipa: string;
+    phenomenonTag: PhenomenonType;
+    meaningVi: string;
+  }
+): Promise<FsrsCard> {
+  const db = requireDb();
+  const now = new Date();
+  const safeClipId = input.id.slice(0, 80);
+  const cardDocId = toFsrsDocId(user.uid, safeClipId);
+  const cardRef = doc(db, "fsrs_cards", cardDocId);
+
+  try {
+    const existingSnap = await getDoc(cardRef);
+    if (existingSnap.exists()) {
+      return existingSnap.data() as FsrsCard;
+    }
+
+    const base = createInitialFsrsCard({
+      id: cardDocId,
+      userId: user.uid,
+      cardType: "vocab_chunk",
+      clipId: safeClipId,
+      clipSlug: input.slug.slice(0, 120),
+      targetText: input.chunk.slice(0, 200),
+      targetIpa: input.ipa.slice(0, 200),
+      phenomenonTag: input.phenomenonTag,
+      contextVi: input.meaningVi.slice(0, 500),
+      now,
+    });
+    const docPayload: FsrsCard & { ownerId: string } = {
+      ...base,
+      id: cardDocId,
+      ownerId: user.uid,
+      userId: user.uid,
+      weaknessScore: 55,
+      dueAt: now.toISOString(),
+    };
+    await setDoc(cardRef, docPayload);
+    return docPayload;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `fsrs_cards/${cardDocId}`);
+  }
+}
+
+export async function removeVocabChunkFirestore(
+  user: User,
+  clipId: string
+): Promise<void> {
+  const db = requireDb();
+  const safeClipId = clipId.slice(0, 80);
+  const cardDocId = toFsrsDocId(user.uid, safeClipId);
+  try {
+    await deleteDoc(doc(db, "fsrs_cards", cardDocId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `fsrs_cards/${cardDocId}`);
+  }
+}
+
 export async function resetUserProgressFirestore(user: User): Promise<void> {
   const db = requireDb();
   const today = getTodayIsoDate();

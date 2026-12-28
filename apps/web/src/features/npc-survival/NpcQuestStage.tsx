@@ -48,7 +48,7 @@ import { soundFX } from "@/core/audio/sound-fx";
 import { useFirebase } from "@/core/firebase/FirebaseProvider";
 import { useGameShortcuts } from "@/core/keyboard/use-game-shortcuts";
 import { recordGameOutcomeFirestore } from "@/core/storage/firestore-store";
-import { Keycap } from "@/core/ui";
+import { Keycap, SaveChunkButton } from "@/core/ui";
 import styles from "./NpcQuestStage.module.css";
 
 interface NpcQuestStageProps {
@@ -508,6 +508,26 @@ export function NpcQuestStage({ quest }: NpcQuestStageProps) {
                     </div>
                   );
                 })}
+              </div>
+            ) : null}
+
+            {quest.targetExpressions.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <span style={{ fontSize: 12.5, color: "var(--text-secondary)", fontWeight: 600 }}>
+                  Lưu nhanh cụm mục tiêu vào Sổ từ:
+                </span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {quest.targetExpressions.map((expr) => (
+                    <SaveChunkButton
+                      key={expr}
+                      chunk={expr}
+                      meaningVi={quest.playerGoal}
+                      phenomenonTag="linking"
+                      label={expr}
+                      compact
+                    />
+                  ))}
+                </div>
               </div>
             ) : null}
 

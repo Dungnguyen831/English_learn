@@ -1,4 +1,9 @@
-import type { GameMode, PhenomenonType } from "@english-learn/domain";
+import type {
+  GameMode,
+  PhenomenonType,
+  VocabDrillTier,
+  VocabTopic,
+} from "@english-learn/domain";
 
 export const GAME_MODE_LABELS: Record<
   GameMode,
@@ -28,6 +33,42 @@ export const GAME_MODE_LABELS: Record<
     label: "Boss Fight",
     short: "Boss",
     routeSlug: "boss-fight",
+  },
+  vocab_sprint: {
+    label: "Vocab Sprint",
+    short: "Từ vựng",
+    routeSlug: "vocab-sprint",
+  },
+};
+
+export const VOCAB_TOPIC_LABELS: Record<
+  VocabTopic,
+  { label: string; short: string }
+> = {
+  everyday: { label: "Đời sống & Phim", short: "Đời sống" },
+  office: { label: "Công sở & Họp", short: "Công sở" },
+  travel: { label: "Du lịch & Sân bay", short: "Du lịch" },
+  phrasal_verbs: { label: "Phrasal Verbs", short: "Phrasal Verbs" },
+};
+
+export const VOCAB_TIER_LABELS: Record<
+  VocabDrillTier,
+  { label: string; short: string; desc: string }
+> = {
+  audio_blitz: {
+    label: "Cấp 1 · Nghe bắt nghĩa",
+    short: "Nghe nghĩa",
+    desc: "Nghe câu ví dụ và chọn đúng nghĩa tiếng Việt",
+  },
+  context_cloze: {
+    label: "Cấp 2 · Điền ngữ cảnh",
+    short: "Ngữ cảnh",
+    desc: "Chọn đúng cụm giao tiếp để lắp vào câu",
+  },
+  active_recall: {
+    label: "Cấp 3 · Bật miệng chủ động",
+    short: "Bật miệng",
+    desc: "Nói bằng Micro hoặc gõ cụm từ theo gợi ý tiếng Việt",
   },
 };
 

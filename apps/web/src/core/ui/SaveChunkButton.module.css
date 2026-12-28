@@ -1,0 +1,40 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: border-color var(--motion-fast) var(--ease-snappy),
+    background-color var(--motion-fast) var(--ease-snappy),
+    color var(--motion-fast) var(--ease-snappy);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.saved {
+  border-color: color-mix(in oklab, var(--state-correct) 48%, transparent);
+  background: var(--state-correct-tint);
+  color: var(--state-correct-fg);
+}
+
+.saved:hover:not(:disabled) {
+  border-color: var(--state-correct);
+  color: var(--state-correct-fg);
+}
+
+.compact {
+  min-block-size: 32px;
+  padding: 4px 9px;
+  font-size: 12px;
+}

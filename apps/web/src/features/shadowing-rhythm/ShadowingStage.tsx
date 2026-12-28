@@ -45,6 +45,7 @@ import {
   ConnectedSpeechArc,
   IpaText,
   Keycap,
+  SaveChunkButton,
 } from "@/core/ui";
 import styles from "./ShadowingStage.module.css";
 
@@ -861,9 +862,20 @@ export function ShadowingStage({
               ) : null}
 
               {currentClip.transcript.connectedSpeechFeatures[0] ? (
-                <ConnectedSpeechArc
-                  feature={currentClip.transcript.connectedSpeechFeatures[0]}
-                />
+                <>
+                  <ConnectedSpeechArc
+                    feature={currentClip.transcript.connectedSpeechFeatures[0]}
+                  />
+                  <div>
+                    <SaveChunkButton
+                      chunk={currentClip.transcript.connectedSpeechFeatures[0].writtenForm}
+                      ipa={currentClip.transcript.connectedSpeechFeatures[0].ipaSpoken}
+                      meaningVi={currentClip.transcript.viMeaning}
+                      phenomenonTag={currentClip.transcript.connectedSpeechFeatures[0].phenomenon}
+                      compact
+                    />
+                  </div>
+                </>
               ) : null}
 
               <div className={styles.actionRow}>

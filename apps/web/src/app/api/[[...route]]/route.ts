@@ -4,8 +4,13 @@ import {
   ClipFilterQuerySchema,
   NpcTurnRequestSchema,
   NpcTurnResponseSchema,
+  VocabFilterQuerySchema,
 } from "@english-learn/contracts";
-import { MOCK_MEDIA_CLIPS, MOCK_NPC_QUESTS } from "@english-learn/db/seed";
+import {
+  MOCK_MEDIA_CLIPS,
+  MOCK_NPC_QUESTS,
+  MOCK_VOCAB_CHUNKS,
+} from "@english-learn/db/seed";
 import {
   analyzePlayerTurnRuleBased,
   createNpcQuestState,
@@ -120,6 +125,38 @@ app.post("/v1/stt/transcribe", async (c) => {
 
 app.get("/v1/quests", (c) => {
   return c.json({ items: MOCK_NPC_QUESTS, total: MOCK_NPC_QUESTS.length });
+});
+
+app.get("/v1/vocab", (c) => {
+  const parsed = VocabFilterQuerySchema.safeParse({
+    topic: c.req.query("topic") || undefined,
+    cefr: c.req.query("cefr") || undefined,
+    accent: c.req.query("accent") || undefined,
+    q: c.req.query("q") || undefined,
+  });
+
+  if (!parsed.success) {
+    return c.json(
+      { error: "Invalid vocab filter query", issues: parsed.error.issues },
+      400
+    );
+  }
+
+  const { topic, cefr, accent, q } = parsed.data;
+  const qLower = q?.trim().toLowerCase();
+
+  const items = MOCK_VOCAB_CHUNKS.filter((entry) => {
+    if (topic && entry.topic !== topic) return false;
+    if (cefr && entry.difficultyCefr !== cefr) return false;
+    if (accent && entry.accent !== accent) return false;
+    if (qLower) {
+      const hay = `${entry.chunk} ${entry.meaningVi} ${entry.exampleEn} ${entry.exampleVi}`.toLowerCase();
+      if (!hay.includes(qLower)) return false;
+    }
+    return true;
+  });
+
+  return c.json({ items, total: items.length });
 });
 
 app.post("/v1/npc/turn", async (c) => {

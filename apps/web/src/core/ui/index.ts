@@ -8,3 +8,4 @@ export * from "./WordTile";
 export * from "./MicButton";
 export * from "./GameCard";
 export * from "./ThemeToggle";
+export * from "./SaveChunkButton";

@@ -8,6 +8,13 @@ export const GameModeSchema = z.enum([
   "shadowing_rhythm",
   "npc_survival",
   "boss_fight",
+  "vocab_sprint",
+]);
+export const VocabTopicSchema = z.enum([
+  "everyday",
+  "office",
+  "travel",
+  "phrasal_verbs",
 ]);
 export const PhenomenonSchema = z.enum([
   "flap_t",
@@ -22,6 +29,13 @@ export const ClipFilterQuerySchema = z.object({
   cefr: CefrSchema.optional(),
   accent: AccentSchema.optional(),
   tag: PhenomenonSchema.optional(),
+  q: z.string().max(120).optional(),
+});
+
+export const VocabFilterQuerySchema = z.object({
+  topic: VocabTopicSchema.optional(),
+  cefr: CefrSchema.optional(),
+  accent: AccentSchema.optional(),
   q: z.string().max(120).optional(),
 });
 
@@ -92,5 +106,7 @@ export type SyncPushRequestDTO = z.infer<typeof SyncPushRequestSchema>;
 export type SyncPushResponseDTO = z.infer<typeof SyncPushResponseSchema>;
 export type HealthResponseDTO = z.infer<typeof HealthResponseSchema>;
 export type ClipFilterQueryDTO = z.infer<typeof ClipFilterQuerySchema>;
+export type VocabTopicDTO = z.infer<typeof VocabTopicSchema>;
+export type VocabFilterQueryDTO = z.infer<typeof VocabFilterQuerySchema>;
 export type NpcTurnRequestDTO = z.infer<typeof NpcTurnRequestSchema>;
 export type NpcTurnResponseDTO = z.infer<typeof NpcTurnResponseSchema>;

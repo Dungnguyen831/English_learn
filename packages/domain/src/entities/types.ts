@@ -5,7 +5,8 @@ export type GameMode =
   | "connected_speech_sniper"
   | "shadowing_rhythm"
   | "npc_survival"
-  | "boss_fight";
+  | "boss_fight"
+  | "vocab_sprint";
 
 export type AccentType = "US" | "UK";
 
@@ -155,4 +156,33 @@ export interface NpcQuestDefinition {
   openingAudioUrl?: string;
   targetExpressions: string[];
   isPremium: boolean;
+}
+
+export type VocabTopic =
+  | "everyday"
+  | "office"
+  | "travel"
+  | "phrasal_verbs";
+
+export interface VocabChunkEntry {
+  id: string;
+  slug: string;
+  chunk: string;
+  ipa: string;
+  connectedSpeechNoteVi: string;
+  meaningVi: string;
+  nuanceVi: string;
+  exampleEn: string;
+  exampleVi: string;
+  exampleBlanked: string;
+  audioUrl?: string;
+  exampleAudioUrl?: string;
+  accent: AccentType;
+  difficultyCefr: CefrLevel;
+  topic: VocabTopic;
+  phenomenonTag: PhenomenonType;
+  distractorChunks: string[];
+  distractorMeaningsVi: string[];
+  relatedClipSlug?: string;
+  relatedQuestSlug?: string;
 }

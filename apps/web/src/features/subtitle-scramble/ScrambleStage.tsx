@@ -45,6 +45,7 @@ import {
   ConnectedSpeechArc,
   IpaText,
   Keycap,
+  SaveChunkButton,
   TimerBar,
   WordTile,
 } from "@/core/ui";
@@ -862,6 +863,18 @@ export function ScrambleStage({
                   <ConnectedSpeechArc key={feat.id} feature={feat} />
                 ))}
               </div>
+
+              {round.clip.transcript.connectedSpeechFeatures[0] ? (
+                <div>
+                  <SaveChunkButton
+                    chunk={round.clip.transcript.connectedSpeechFeatures[0].writtenForm}
+                    ipa={round.clip.transcript.connectedSpeechFeatures[0].ipaSpoken}
+                    meaningVi={round.clip.transcript.viMeaning}
+                    phenomenonTag={round.clip.transcript.connectedSpeechFeatures[0].phenomenon}
+                    compact
+                  />
+                </div>
+              ) : null}
 
               <div className={styles.actionRow}>
                 <button
