@@ -144,6 +144,7 @@ export interface NpcQuestDefinition {
   title: string;
   settingTitle: string;
   difficultyCefr: CefrLevel;
+  accent?: AccentType;
   npcName: string;
   npcRole: string;
   npcVoiceId: string;
@@ -151,6 +152,7 @@ export interface NpcQuestDefinition {
   failConditions: string[];
   maxTurns: number;
   openingLine: string;
+  openingAudioUrl?: string;
   targetExpressions: string[];
   isPremium: boolean;
 }

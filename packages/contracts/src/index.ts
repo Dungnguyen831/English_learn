@@ -55,8 +55,42 @@ export const HealthResponseSchema = z.object({
   timestamp: z.string(),
 });
 
+export const NpcToneStatusSchema = z.enum([
+  "polite_effective",
+  "neutral",
+  "weak_vague",
+  "rude",
+]);
+
+export const NpcTurnHistoryItemSchema = z.object({
+  role: z.enum(["npc", "player"]),
+  text: z.string().min(1).max(600),
+});
+
+export const NpcTurnRequestSchema = z.object({
+  questSlug: z.string().min(1).max(120),
+  playerText: z.string().trim().min(1).max(500),
+  turnsUsed: z.number().int().min(0).max(20),
+  persuasionPct: z.number().min(0).max(100),
+  usedExpressions: z.array(z.string().max(120)).max(10).default([]),
+  rudeWarnings: z.number().int().min(0).max(5).default(0),
+  history: z.array(NpcTurnHistoryItemSchema).max(16).default([]),
+});
+
+export const NpcTurnResponseSchema = z.object({
+  npcReplyText: z.string().min(1).max(800),
+  progressDelta: z.number().min(-35).max(50),
+  toneStatus: NpcToneStatusSchema,
+  nativeRewrite: z.string().min(1).max(600),
+  coachingTipVi: z.string().min(1).max(600),
+  forceFail: z.boolean().optional(),
+  provider: z.string().min(1).max(60),
+});
+
 export type SyncEventDTO = z.infer<typeof SyncEventSchema>;
 export type SyncPushRequestDTO = z.infer<typeof SyncPushRequestSchema>;
 export type SyncPushResponseDTO = z.infer<typeof SyncPushResponseSchema>;
 export type HealthResponseDTO = z.infer<typeof HealthResponseSchema>;
 export type ClipFilterQueryDTO = z.infer<typeof ClipFilterQuerySchema>;
+export type NpcTurnRequestDTO = z.infer<typeof NpcTurnRequestSchema>;
+export type NpcTurnResponseDTO = z.infer<typeof NpcTurnResponseSchema>;

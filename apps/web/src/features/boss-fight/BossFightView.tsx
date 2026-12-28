@@ -114,7 +114,11 @@ export function BossFightView() {
                 </div>
 
                 <Link
-                  href={`/play/subtitle-scramble/${card.clipSlug}`}
+                  href={
+                    card.clipId.startsWith("quest-") || card.cardType === "vocab_chunk"
+                      ? `/play/npc-survival/${card.clipSlug}`
+                      : `/play/subtitle-scramble/${card.clipSlug}`
+                  }
                   className={styles.playBtn}
                 >
                   <span>Xử lý</span>

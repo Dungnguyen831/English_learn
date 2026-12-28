@@ -40,7 +40,9 @@ export function createProviders(
     throw new Error(`Missing credentials for STT_PROVIDER=${sttChoice}`);
   }
 
-  const llmChoice = env.LLM_PROVIDER ?? "mock";
+  const llmChoice =
+    env.LLM_PROVIDER ??
+    (env.GEMINI_API_KEY ? "gemini" : env.GROQ_API_KEY ? "groq-llama" : "mock");
   let llm: LLMProvider;
   if (llmChoice === "gemini" && env.GEMINI_API_KEY) {
     llm = new GeminiLLMAdapter(

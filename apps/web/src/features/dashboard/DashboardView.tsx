@@ -176,18 +176,21 @@ export function DashboardView() {
             </p>
           </Link>
 
-          <div className={styles.modeCard}>
+          <Link
+            href="/play/npc-survival"
+            className={`${styles.modeCard} ${styles.modeCardLive}`}
+          >
             <div className={styles.modeTop}>
               <span className={styles.modeIcon} aria-hidden="true">
                 <MessageSquare size={16} />
               </span>
-              <span className={styles.modeStatusSoon}>Sắp mở</span>
+              <span className={styles.modeStatusLive}>Chơi ngay</span>
             </div>
             <h3 className={styles.modeTitle}>NPC Survival Quest</h3>
             <p className={styles.modeDesc}>
               Nhập vai đối thoại giọng nói với AI có giới hạn lượt nói và điều kiện thắng.
             </p>
-          </div>
+          </Link>
         </div>
       </section>
 

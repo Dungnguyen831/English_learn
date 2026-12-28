@@ -168,6 +168,7 @@ export async function ensureUserSeededFirestore(user: User): Promise<void> {
 
 export interface RecordGameOutcomeInput {
   mode?: GameMode;
+  cardType?: FsrsCard["cardType"];
   clipId: string;
   clipSlug: string;
   clipTitle: string;
@@ -263,6 +264,7 @@ export async function recordGameOutcomeFirestore(
     createInitialFsrsCard({
       id: cardDocId,
       userId: user.uid,
+      cardType: input.cardType,
       clipId: input.clipId,
       clipSlug: input.clipSlug,
       targetText: input.targetText.slice(0, 200),

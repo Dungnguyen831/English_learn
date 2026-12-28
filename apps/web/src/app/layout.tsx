@@ -25,7 +25,6 @@ const jetbrainsMono = JetBrains_Mono({
 const notoSansIpa = Noto_Sans({
   subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-noto-ipa",
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 

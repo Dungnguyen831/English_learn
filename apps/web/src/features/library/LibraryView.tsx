@@ -199,20 +199,26 @@ export function LibraryView() {
           id="quests-preview-heading"
           style={{ fontSize: 16, fontWeight: 600, marginBlockEnd: 12 }}
         >
-          Xem trước tình huống NPC Survival (Sắp mở)
+          Tình huống nhập vai NPC Survival
         </h2>
         <div className={styles.questGrid}>
           {MOCK_NPC_QUESTS.map((quest) => (
-            <article key={quest.id} className={styles.questCard}>
+            <Link
+              key={quest.id}
+              href={`/play/npc-survival/${quest.slug}`}
+              className={styles.questCard}
+            >
               <div className={styles.questMeta}>
                 <span>
-                  {quest.difficultyCefr} · Tối đa {quest.maxTurns} lượt
+                  {quest.difficultyCefr} · {quest.accent ?? "US"} · Tối đa{" "}
+                  {quest.maxTurns} lượt
                 </span>
                 <span>{quest.npcName}</span>
               </div>
               <h3 className={styles.questTitle}>{quest.title}</h3>
               <p className={styles.questGoal}>{quest.playerGoal}</p>
-            </article>
+              <span className={styles.questAction}>Nhập vai ngay →</span>
+            </Link>
           ))}
         </div>
       </section>

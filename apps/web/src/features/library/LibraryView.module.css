@@ -142,6 +142,21 @@
   border-radius: var(--radius-md);
   background: var(--bg-surface-1);
   border: 1px solid var(--border-subtle);
+  transition: border-color var(--motion-fast) var(--ease-snappy),
+    transform var(--motion-fast) var(--ease-snappy);
+}
+
+.questCard:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.questAction {
+  margin-block-start: auto;
+  padding-block-start: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
 }
 
 .questMeta {
