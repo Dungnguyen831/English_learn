@@ -1,0 +1,371 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: /users/{userId}
+// Document ID: Firebase Auth UID ({userId})
+// Fields (11 required, no extra fields, PII-free):
+//   - uid: string (required, immutable, 1..128 chars, == userId)
+//   - displayName: string (required, 1..100 chars)
+//   - photoURL: string (required, '' or http/https URL <= 2048 chars)
+//   - dailyGoalXp: number (required, 10..5000)
+//   - dailyXp: number (required, 0..1000000)
+//   - totalXp: number (required, 0..10000000)
+//   - streakCount: number (required, 0..100000)
+//   - longestStreak: number (required, 0..100000)
+//   - bestCombo: number (required, 0..1000)
+//   - lastActiveDate: string (required, 10 chars, YYYY-MM-DD)
+//   - updatedAt: string (required, 1..40 chars, ISO 8601 timestamp)
+//
+// Collection: /game_sessions/{sessionId}
+// Document ID: {sessionId} (client-generated {uid}_{timestamp}_{rand})
+// Fields (19 required, no extra fields, append-only immutable):
+//   - id: string (required, 1..160 chars, == sessionId)
+//   - clientEventId: string (required, 1..160 chars)
+//   - ownerId: string (required, 1..128 chars, == request.auth.uid)
+//   - userId: string (required, 1..128 chars, == request.auth.uid)
+//   - mode: string (required, enum: subtitle_scramble | connected_speech_sniper | shadowing_rhythm | npc_survival | boss_fight)
+//   - clipId: string (required, 1..80 chars)
+//   - clipSlug: string (required, 1..120 chars)
+//   - clipTitle: string (required, 1..200 chars)
+//   - score: number (required, 0..100000)
+//   - maxCombo: number (required, 0..1000)
+//   - accuracyPct: number (required, 0..100)
+//   - avgResponseMs: number (required, 0..600000)
+//   - replayCount: number (required, 0..500)
+//   - hintUsed: bool (required)
+//   - xpEarned: number (required, 0..10000)
+//   - outcome: string (required, enum: win | loss | abandoned)
+//   - inferredRating: number (required, enum: 1 | 2 | 3 | 4)
+//   - weakPhenomena: list<string> (required, 0..6 items, subset of valid PhenomenonType enum)
+//   - completedAt: string (required, 1..40 chars, ISO 8601 timestamp)
+//
+// Collection: /fsrs_cards/{cardId}
+// Document ID: {uid}_{clipId}
+// Fields (21 required, no extra fields):
+//   - id: string (required, immutable, 1..220 chars, == cardId)
+//   - ownerId: string (required, immutable, 1..128 chars, == request.auth.uid)
+//   - userId: string (required, immutable, 1..128 chars, == request.auth.uid)
+//   - cardType: string (required, enum: clip_listening | connected_speech | vocab_chunk)
+//   - clipId: string (required, immutable, 1..80 chars)
+//   - clipSlug: string (required, immutable, 1..120 chars)
+//   - targetText: string (required, 1..200 chars)
+//   - targetIpa: string (required, 0..200 chars)
+//   - phenomenonTag: string (required, enum: flap_t | reduction | linking | elision | assimilation | contraction)
+//   - contextVi: string (required, 0..500 chars)
+//   - fsrsState: string (required, enum: new | learning | review | relearning)
+//   - stability: number (required, 0..100000)
+//   - difficulty: number (required, 0..10)
+//   - elapsedDays: number (required, 0..36500)
+//   - scheduledDays: number (required, 0..100000)
+//   - reps: number (required, 0..100000)
+//   - lapses: number (required, 0..100000)
+//   - weaknessScore: number (required, 0..100)
+//   - dueAt: string (required, 1..40 chars, ISO 8601 timestamp)
+//   - lastReviewAt: string | null (required, null or 1..40 chars ISO 8601 timestamp)
+//   - updatedAt: string (required, 1..40 chars, ISO 8601 timestamp)
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// /users/{userId}
+//   - get:    owner (isOwner(userId))
+//   - list:   DENIED (false)
+//   - create: owner (isOwner(userId) && data.uid == userId && isValidUser)
+//   - update: owner (isOwner(userId) && isValidUser && uid immutable); mutable: displayName, photoURL, dailyGoalXp, dailyXp, totalXp, streakCount, longestStreak, bestCombo, lastActiveDate, updatedAt
+//   - delete: owner (isOwner(userId))
+//
+// /game_sessions/{sessionId}
+//   - get:    owner (isAuthenticated() && resource.data.ownerId == request.auth.uid)
+//   - list:   owner (isAuthenticated() && resource.data.ownerId == request.auth.uid; requires where('ownerId', '==', uid))
+//   - create: owner (isAuthenticated() && data.ownerId == uid && data.userId == uid && data.id == sessionId && isValidGameSession)
+//   - update: DENIED (false; append-only immutable records)
+//   - delete: owner (isAuthenticated() && resource.data.ownerId == request.auth.uid; used during progress reset)
+//
+// /fsrs_cards/{cardId}
+//   - get:    owner (existing doc with resource.data.ownerId == uid, or non-existent lookup scoped to {uid}_ prefix)
+//   - list:   owner (isAuthenticated() && resource.data.ownerId == request.auth.uid; requires where('ownerId', '==', uid))
+//   - create: owner (isAuthenticated() && data.ownerId == uid && data.userId == uid && data.id == cardId && cardId == uid + '_' + data.clipId && isValidFsrsCard)
+//   - update: owner (isAuthenticated() && resource.data.ownerId == uid && isValidFsrsCard && id/ownerId/userId/clipId/clipSlug immutable); mutable: cardType, targetText, targetIpa, phenomenonTag, contextVi, fsrsState, stability, difficulty, elapsedDays, scheduledDays, reps, lapses, weaknessScore, dueAt, lastReviewAt, updatedAt
+//   - delete: owner (isAuthenticated() && resource.data.ownerId == request.auth.uid; used during progress reset)
+//
+// All other paths: DENIED by default.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidIsoDate(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string
+        && val.size() >= 19
+        && val.size() <= 40
+        && val.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    function isValidPhenomenon(tag) {
+      return tag is string
+        && tag.size() <= 40
+        && tag in ['flap_t', 'reduction', 'linking', 'elision', 'assimilation', 'contraction'];
+    }
+
+    function isValidGameMode(mode) {
+      return mode is string
+        && mode.size() <= 40
+        && mode in ['subtitle_scramble', 'connected_speech_sniper', 'shadowing_rhythm', 'npc_survival', 'boss_fight'];
+    }
+
+    function isValidGameOutcome(outcome) {
+      return outcome is string
+        && outcome.size() <= 20
+        && outcome in ['win', 'loss', 'abandoned'];
+    }
+
+    function isValidCardType(cardType) {
+      return cardType is string
+        && cardType.size() <= 40
+        && cardType in ['clip_listening', 'connected_speech', 'vocab_chunk'];
+    }
+
+    function isValidFsrsState(state) {
+      return state is string
+        && state.size() <= 20
+        && state in ['new', 'learning', 'review', 'relearning'];
+    }
+
+    function isUserCardDocId(cardId) {
+      return cardId.size() > request.auth.uid.size() + 1
+        && cardId[0:request.auth.uid.size() + 1] == request.auth.uid + '_';
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowedFields = [
+        'uid',
+        'displayName',
+        'photoURL',
+        'dailyGoalXp',
+        'dailyXp',
+        'totalXp',
+        'streakCount',
+        'longestStreak',
+        'bestCombo',
+        'lastActiveDate',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(allowedFields)
+        && data.keys().hasOnly(allowedFields)
+        && isNonEmptyString(data.uid, 128)
+        && isNonEmptyString(data.displayName, 100)
+        && data.photoURL is string
+        && (data.photoURL == '' || isValidUrl(data.photoURL))
+        && isNumberInRange(data.dailyGoalXp, 10, 5000)
+        && isNumberInRange(data.dailyXp, 0, 1000000)
+        && isNumberInRange(data.totalXp, 0, 10000000)
+        && isNumberInRange(data.streakCount, 0, 100000)
+        && isNumberInRange(data.longestStreak, 0, 100000)
+        && isNumberInRange(data.bestCombo, 0, 1000)
+        && isValidIsoDate(data.lastActiveDate)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidGameSession(data) {
+      let allowedFields = [
+        'id',
+        'clientEventId',
+        'ownerId',
+        'userId',
+        'mode',
+        'clipId',
+        'clipSlug',
+        'clipTitle',
+        'score',
+        'maxCombo',
+        'accuracyPct',
+        'avgResponseMs',
+        'replayCount',
+        'hintUsed',
+        'xpEarned',
+        'outcome',
+        'inferredRating',
+        'weakPhenomena',
+        'completedAt'
+      ];
+      let validPhenomena = ['flap_t', 'reduction', 'linking', 'elision', 'assimilation', 'contraction'];
+      return data.keys().hasAll(allowedFields)
+        && data.keys().hasOnly(allowedFields)
+        && isNonEmptyString(data.id, 160)
+        && isNonEmptyString(data.clientEventId, 160)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.userId, 128)
+        && data.ownerId == data.userId
+        && isValidGameMode(data.mode)
+        && isNonEmptyString(data.clipId, 80)
+        && isNonEmptyString(data.clipSlug, 120)
+        && isNonEmptyString(data.clipTitle, 200)
+        && isNumberInRange(data.score, 0, 100000)
+        && isNumberInRange(data.maxCombo, 0, 1000)
+        && isNumberInRange(data.accuracyPct, 0, 100)
+        && isNumberInRange(data.avgResponseMs, 0, 600000)
+        && isNumberInRange(data.replayCount, 0, 500)
+        && data.hintUsed is bool
+        && isNumberInRange(data.xpEarned, 0, 10000)
+        && isValidGameOutcome(data.outcome)
+        && data.inferredRating is number
+        && data.inferredRating in [1, 2, 3, 4]
+        && data.weakPhenomena is list
+        && data.weakPhenomena.size() <= 6
+        && data.weakPhenomena.hasOnly(validPhenomena)
+        && isValidIsoTimestamp(data.completedAt);
+    }
+
+    function isValidFsrsCard(data) {
+      let allowedFields = [
+        'id',
+        'ownerId',
+        'userId',
+        'cardType',
+        'clipId',
+        'clipSlug',
+        'targetText',
+        'targetIpa',
+        'phenomenonTag',
+        'contextVi',
+        'fsrsState',
+        'stability',
+        'difficulty',
+        'elapsedDays',
+        'scheduledDays',
+        'reps',
+        'lapses',
+        'weaknessScore',
+        'dueAt',
+        'lastReviewAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(allowedFields)
+        && data.keys().hasOnly(allowedFields)
+        && isNonEmptyString(data.id, 220)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.userId, 128)
+        && data.ownerId == data.userId
+        && isValidCardType(data.cardType)
+        && isNonEmptyString(data.clipId, 80)
+        && isNonEmptyString(data.clipSlug, 120)
+        && isNonEmptyString(data.targetText, 200)
+        && isBoundedString(data.targetIpa, 200)
+        && isValidPhenomenon(data.phenomenonTag)
+        && isBoundedString(data.contextVi, 500)
+        && isValidFsrsState(data.fsrsState)
+        && isNumberInRange(data.stability, 0, 100000)
+        && isNumberInRange(data.difficulty, 0, 10)
+        && isNumberInRange(data.elapsedDays, 0, 36500)
+        && isNumberInRange(data.scheduledDays, 0, 100000)
+        && isNumberInRange(data.reps, 0, 100000)
+        && isNumberInRange(data.lapses, 0, 100000)
+        && isNumberInRange(data.weaknessScore, 0, 100)
+        && isValidIsoTimestamp(data.dueAt)
+        && (data.lastReviewAt == null || (data.lastReviewAt is string && data.lastReviewAt.size() <= 40 && isValidIsoTimestamp(data.lastReviewAt)))
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUser(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+      allow delete: if isOwner(userId);
+    }
+
+    match /game_sessions/{sessionId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.id == sessionId
+        && isValidGameSession(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /fsrs_cards/{cardId} {
+      allow get: if isAuthenticated()
+        && ((resource == null && isUserCardDocId(cardId))
+          || (resource != null && resource.data.ownerId == request.auth.uid));
+      allow list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.id == cardId
+        && cardId == request.auth.uid + '_' + request.resource.data.clipId
+        && isValidFsrsCard(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidFsrsCard(request.resource.data)
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'userId', 'clipId', 'clipSlug']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

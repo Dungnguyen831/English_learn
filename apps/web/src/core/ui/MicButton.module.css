@@ -1,0 +1,110 @@
+.container {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.micOuter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 64px;
+  block-size: 64px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--state-recording);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 80ms linear, opacity 120ms ease-out;
+}
+
+.btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 var(--surface-top-highlight),
+    0 3px 0 var(--tile-shadow-bottom);
+  transition: background-color var(--motion-fast) var(--ease-snappy),
+    border-color var(--motion-fast) var(--ease-snappy),
+    transform var(--motion-fast) var(--ease-snappy);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-surface-3);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+}
+
+.recording {
+  background: var(--state-recording);
+  border-color: var(--state-recording);
+  color: #ffffff;
+}
+
+.scored {
+  background: var(--state-correct-tint);
+  border-color: var(--state-correct);
+  color: var(--state-correct-fg);
+}
+
+.processing {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.statusText {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.hintText {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 16px;
+}
+
+.meterBar {
+  inline-size: 3px;
+  border-radius: 2px;
+  background: var(--state-recording);
+  transition: block-size 70ms linear;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}

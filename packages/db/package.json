@@ -1,0 +1,17 @@
+{
+  "name": "@english-learn/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./seed": "./src/seed/index.ts"
+  },
+  "dependencies": {
+    "@english-learn/domain": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

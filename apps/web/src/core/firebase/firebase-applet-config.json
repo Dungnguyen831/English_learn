@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBPSO0sCHHJZb6gLsBO7wAnXgL8fm0KWbs",
+  "appId": "1:801881172815:web:dd98b1e00d1f51a806f33a",
+  "authDomain": "deft-enigma-f3zd3.firebaseapp.com",
+  "messagingSenderId": "801881172815",
+  "projectId": "deft-enigma-f3zd3",
+  "projectNumber": "801881172815",
+  "storageBucket": "deft-enigma-f3zd3.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "echoflow-db"
+}

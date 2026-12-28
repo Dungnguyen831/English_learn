@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "note": "Shared deterministic test vectors for verifying parity between TypeScript (Web) and Dart (Phase 2 Flutter).",
+  "fsrs": [
+    {
+      "name": "new-card-easy-first-review",
+      "rating": 4,
+      "expectedState": "review",
+      "expectedStability": 15.69105,
+      "minIntervalDays": 14
+    },
+    {
+      "name": "new-card-good-first-review",
+      "rating": 3,
+      "expectedState": "review",
+      "expectedStability": 3.173,
+      "minIntervalDays": 3
+    },
+    {
+      "name": "new-card-again-first-review",
+      "rating": 1,
+      "expectedState": "learning",
+      "expectedStability": 0.40255,
+      "expectedIntervalDays": 0
+    }
+  ],
+  "ratingInference": [
+    {
+      "name": "perfect-no-replay-combo",
+      "input": {
+        "isCorrect": true,
+        "timedOut": false,
+        "replayCount": 0,
+        "responseMs": 9500,
+        "targetResponseMs": 14000,
+        "comboStreak": 2,
+        "hintUsed": false
+      },
+      "expectedRating": 4
+    },
+    {
+      "name": "perfect-many-replays-hard",
+      "input": {
+        "isCorrect": true,
+        "timedOut": false,
+        "replayCount": 3,
+        "responseMs": 15000,
+        "targetResponseMs": 14000,
+        "comboStreak": 1,
+        "hintUsed": false
+      },
+      "expectedRating": 2
+    },
+    {
+      "name": "wrong-answer-again",
+      "input": {
+        "isCorrect": false,
+        "timedOut": false,
+        "replayCount": 0,
+        "responseMs": 8000,
+        "targetResponseMs": 14000,
+        "comboStreak": 0,
+        "hintUsed": false
+      },
+      "expectedRating": 1
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Progress Profile",
+      "description": "PII-free learning progress, XP, streak, and combo metrics owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID (immutable).",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name.",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL (empty string or http/https URL).",
+          "maxLength": 2048
+        },
+        "dailyGoalXp": {
+          "type": "number",
+          "description": "Target daily XP (10 to 5000)."
+        },
+        "dailyXp": {
+          "type": "number",
+          "description": "XP earned today."
+        },
+        "totalXp": {
+          "type": "number",
+          "description": "Lifetime accumulated XP."
+        },
+        "streakCount": {
+          "type": "number",
+          "description": "Current active learning streak in days."
+        },
+        "longestStreak": {
+          "type": "number",
+          "description": "Longest active learning streak in days."
+        },
+        "bestCombo": {
+          "type": "number",
+          "description": "Highest achieved combo multiplier."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD local date of last activity.",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 UTC timestamp of last update.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "dailyGoalXp",
+        "dailyXp",
+        "totalXp",
+        "streakCount",
+        "longestStreak",
+        "bestCombo",
+        "lastActiveDate",
+        "updatedAt"
+      ]
+    },
+    "GameSession": {
+      "title": "Game Session Record",
+      "description": "Single completed mini-game round record owned by a learner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160 },
+        "clientEventId": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "mode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "clipId": { "type": "string", "maxLength": 80 },
+        "clipSlug": { "type": "string", "maxLength": 120 },
+        "clipTitle": { "type": "string", "maxLength": 200 },
+        "score": { "type": "number" },
+        "maxCombo": { "type": "number" },
+        "accuracyPct": { "type": "number" },
+        "avgResponseMs": { "type": "number" },
+        "replayCount": { "type": "number" },
+        "hintUsed": { "type": "boolean" },
+        "xpEarned": { "type": "number" },
+        "outcome": { "type": "string", "maxLength": 20 },
+        "inferredRating": { "type": "number" },
+        "weakPhenomena": {
+          "type": "array",
+          "description": "List of up to 6 connected-speech phenomenon tags missed in the round."
+        },
+        "completedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "clientEventId",
+        "ownerId",
+        "userId",
+        "mode",
+        "clipId",
+        "clipSlug",
+        "clipTitle",
+        "score",
+        "maxCombo",
+        "accuracyPct",
+        "avgResponseMs",
+        "replayCount",
+        "hintUsed",
+        "xpEarned",
+        "outcome",
+        "inferredRating",
+        "weakPhenomena",
+        "completedAt"
+      ]
+    },
+    "FsrsCard": {
+      "title": "FSRS-5 Spaced Repetition Card",
+      "description": "Per-user FSRS-5 memory stability and Boss Fight scheduling record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 220 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "cardType": { "type": "string", "maxLength": 40 },
+        "clipId": { "type": "string", "maxLength": 80 },
+        "clipSlug": { "type": "string", "maxLength": 120 },
+        "targetText": { "type": "string", "maxLength": 200 },
+        "targetIpa": { "type": "string", "maxLength": 200 },
+        "phenomenonTag": { "type": "string", "maxLength": 40 },
+        "contextVi": { "type": "string", "maxLength": 500 },
+        "fsrsState": { "type": "string", "maxLength": 20 },
+        "stability": { "type": "number" },
+        "difficulty": { "type": "number" },
+        "elapsedDays": { "type": "number" },
+        "scheduledDays": { "type": "number" },
+        "reps": { "type": "number" },
+        "lapses": { "type": "number" },
+        "weaknessScore": { "type": "number" },
+        "dueAt": { "type": "string", "maxLength": 40 },
+        "lastReviewAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "userId",
+        "cardType",
+        "clipId",
+        "clipSlug",
+        "targetText",
+        "targetIpa",
+        "phenomenonTag",
+        "contextVi",
+        "fsrsState",
+        "stability",
+        "difficulty",
+        "elapsedDays",
+        "scheduledDays",
+        "reps",
+        "lapses",
+        "weaknessScore",
+        "dueAt",
+        "lastReviewAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user progress document owned strictly by userId."
+    },
+    "/game_sessions/{sessionId}": {
+      "schema": "GameSession",
+      "description": "Flat top-level collection of completed game rounds scoped by ownerId == request.auth.uid."
+    },
+    "/fsrs_cards/{cardId}": {
+      "schema": "FsrsCard",
+      "description": "Flat top-level collection of FSRS-5 spaced repetition cards scoped by ownerId == request.auth.uid."
+    }
+  }
+}

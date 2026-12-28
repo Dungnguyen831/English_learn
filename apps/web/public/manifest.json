@@ -1,0 +1,11 @@
+{
+  "name": "EchoFlow — Luyện Nghe Nói Thực Chiến",
+  "short_name": "EchoFlow",
+  "description": "Ứng dụng tự học tiếng Anh giao tiếp thực chiến qua mini-game nối âm, shadowing và FSRS.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "orientation": "portrait-primary",
+  "lang": "vi"
+}

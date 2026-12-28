@@ -1,0 +1,75 @@
+.ipa {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono), "JetBrains Mono", var(--font-noto-ipa), "Noto Sans", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-ipa);
+  line-height: 1.4;
+}
+
+.pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-primary-tint);
+  border: 1px solid color-mix(in oklab, var(--accent-primary) 26%, transparent);
+}
+
+.bridgeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--surface-top-highlight);
+}
+
+.bridgeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.spokenWords {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.arc {
+  color: var(--state-combo-fg);
+  font-weight: 700;
+  padding-inline: 1px;
+}
+
+.approx {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--state-combo-fg);
+  background: var(--state-combo-tint);
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+}
+
+.tag {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.explanation {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}

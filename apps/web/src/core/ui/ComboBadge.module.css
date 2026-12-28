@@ -1,0 +1,61 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-family: var(--font-display), "Space Grotesk", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--motion-fast) var(--ease-snappy),
+    color var(--motion-fast) var(--ease-snappy),
+    border-color var(--motion-fast) var(--ease-snappy);
+}
+
+.warm {
+  background: var(--state-combo-tint);
+  border-color: color-mix(in oklab, var(--state-combo) 45%, transparent);
+  color: var(--state-combo-fg);
+}
+
+.hot {
+  background: color-mix(in oklab, var(--state-combo-hot) 16%, transparent);
+  border-color: color-mix(in oklab, var(--state-combo-hot) 55%, transparent);
+  color: var(--state-combo-hot);
+}
+
+.gold {
+  background: color-mix(in oklab, var(--state-combo-gold) 18%, transparent);
+  border-color: color-mix(in oklab, var(--state-combo-gold) 65%, transparent);
+  color: var(--state-combo-gold-fg);
+}
+
+.pop {
+  animation: comboPop var(--motion-emphasis) var(--ease-spring-pop);
+}
+
+.count {
+  font-size: 14px;
+}
+
+.label {
+  font-size: 11px;
+  opacity: 0.88;
+}
+
+@keyframes comboPop {
+  0% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.12;
+  }
+  100% {
+    scale: 1;
+  }
+}

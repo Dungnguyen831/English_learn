@@ -1,0 +1,134 @@
+.player {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  box-shadow: inset 0 1px 0 var(--surface-top-highlight);
+}
+
+.mainRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.playBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  transition: transform var(--motion-fast) var(--ease-snappy),
+    filter var(--motion-fast) var(--ease-snappy);
+}
+
+.playBtn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.playBtn:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.97);
+}
+
+.waveArea {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.leftControls,
+.rightControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: border-color var(--motion-fast) var(--ease-snappy),
+    color var(--motion-fast) var(--ease-snappy),
+    background-color var(--motion-fast) var(--ease-snappy);
+}
+
+.iconBtn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-surface-3);
+}
+
+.speedGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.speedBtn {
+  min-block-size: 26px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  transition: background-color var(--motion-fast) var(--ease-snappy),
+    color var(--motion-fast) var(--ease-snappy);
+}
+
+.speedBtn:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.speedActive {
+  background: var(--bg-surface-3);
+  color: var(--accent-primary);
+}
+
+.clock {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 440px) {
+  .controlsRow {
+    gap: 8px;
+  }
+  .clock {
+    font-size: 11.5px;
+  }
+}

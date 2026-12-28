@@ -1,0 +1,49 @@
+import type { PhenomenonType } from "@english-learn/domain";
+
+export const PHENOMENON_LABELS: Record<PhenomenonType, { label: string; short: string; tip: string }> = {
+  flap_t: {
+    label: "Flap-T (/ɾ/)",
+    short: "Flap-T",
+    tip: "Âm /t/ kẹp giữa 2 nguyên âm đọc lướt nhẹ như 'đ'.",
+  },
+  reduction: {
+    label: "Giảm âm (Reduction)",
+    short: "Giảm âm",
+    tip: "Từ chức năng (are, you, to, of) rút về âm schwa /ə/ cực ngắn.",
+  },
+  linking: {
+    label: "Nối âm (Linking)",
+    short: "Nối âm",
+    tip: "Phụ âm cuối dính liền sang nguyên âm đầu từ kế tiếp.",
+  },
+  elision: {
+    label: "Nuốt âm (Elision)",
+    short: "Nuốt âm",
+    tip: "Phụ âm yếu (/t/, /d/, /v/) rơi mất khi đứng giữa các phụ âm.",
+  },
+  assimilation: {
+    label: "Đồng hóa (Assimilation)",
+    short: "Đồng hóa",
+    tip: "/d/ + /j/ -> /dʒ/ (did you -> didja).",
+  },
+  contraction: {
+    label: "Rút gọn (Contraction)",
+    short: "Rút gọn",
+    tip: "Gộp cụm từ phụ (would've, gonna, wanna) thành 1 nhịp.",
+  },
+};
+
+export function formatClock(ms: number): string {
+  const safe = Math.max(0, ms);
+  const totalSec = safe / 1000;
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, "0")}:${secs < 10 ? "0" : ""}${secs.toFixed(1)}`;
+}
+
+export function getTodayIsoDate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate()
+  ).padStart(2, "0")}`;
+}

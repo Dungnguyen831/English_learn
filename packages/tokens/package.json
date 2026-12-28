@@ -1,0 +1,14 @@
+{
+  "name": "@english-learn/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.ts",
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "tsx scripts/build-tokens.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "english-learn-monorepo",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "tokens:build": "pnpm --filter @english-learn/tokens build",
+    "dev": "pnpm tokens:build && pnpm --filter @english-learn/web dev",
+    "build": "pnpm tokens:build && pnpm -r run build",
+    "typecheck": "pnpm tokens:build && pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "turbo:build": "turbo run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.1",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
