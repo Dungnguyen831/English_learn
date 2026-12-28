@@ -168,7 +168,12 @@ export function ShadowingStage({
   useEffect(() => {
     if (!currentClip || !engineRef.current) return;
     engineRef.current.load(currentClip);
-  }, [currentClip]);
+    const nextClip = safeClips[roundIndex + 1];
+    if (nextClip?.audioUrl) {
+      engineRef.current.preload(nextClip.audioUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentClip?.id]);
 
   const highlightRanges = useMemo(
     () => (currentClip ? getWaveformHighlightRanges(currentClip) : []),

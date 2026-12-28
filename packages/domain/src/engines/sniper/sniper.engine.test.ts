@@ -163,4 +163,19 @@ describe("sniper.engine", () => {
     expect(timedOut.evaluation?.nextCombo).toBe(0);
     expect(timedOut.evaluation?.inferredFsrsRating).toBe(1);
   });
+
+  it("grades an already-selected correct choice as correct even if buzzer fires", () => {
+    let round = createSniperRound(SAMPLE_CLIP, { seed: "buzzer-pass" });
+    const correctChoice = round.choices.find((c) => c.isCorrect)!;
+    round = tickSniperTimer(round, round.timeLimitMs);
+    round = selectSniperChoice(round, correctChoice.id);
+    round = evaluateSniperSubmission(round, 1, { timedOut: true });
+
+    expect(round.status).toBe("submitted");
+    expect(round.evaluation?.isCorrect).toBe(true);
+    expect(round.evaluation?.timedOut).toBe(false);
+    expect(round.evaluation?.speedBonus).toBe(0);
+    expect(round.evaluation?.nextCombo).toBe(2);
+    expect(round.evaluation?.selectedText).toBe(correctChoice.text);
+  });
 });

@@ -126,8 +126,13 @@ export function ScrambleStage({
   useEffect(() => {
     if (!currentClip || !engineRef.current) return;
     engineRef.current.load(currentClip);
+    const nextClip = safeClips[roundIndex + 1];
+    if (nextClip?.audioUrl) {
+      engineRef.current.preload(nextClip.audioUrl);
+    }
     warningBeepedRef.current = false;
-  }, [currentClip]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentClip?.id]);
 
   const highlightRanges = useMemo(
     () => (currentClip ? getWaveformHighlightRanges(currentClip) : []),

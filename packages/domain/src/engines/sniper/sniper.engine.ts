@@ -24,6 +24,7 @@ export interface SniperEvaluation {
   isCorrect: boolean;
   timedOut: boolean;
   selectedChoiceId: string | null;
+  selectedText: string | null;
   correctChoiceId: string;
   correctText: string;
   accuracyPct: number;
@@ -193,7 +194,7 @@ export function createSniperRound(
 
   const seed = options.seed ?? `${clip.id}-${targetFeature.id}`;
   const choices = deterministicShuffle(baseChoices, seed);
-  const timeLimitMs = options.timeLimitMs ?? 18_000;
+  const timeLimitMs = options.timeLimitMs ?? 25_000;
 
   return {
     clip,
@@ -271,14 +272,16 @@ export function evaluateSniperSubmission(
   const selectedChoice = state.selectedChoiceId
     ? (state.choices.find((c) => c.id === state.selectedChoiceId) ?? null)
     : null;
-  const isCorrect = !timedOut && Boolean(selectedChoice?.isCorrect);
+  // If the learner already selected the right answer before the buzzer, grade it fairly as correct!
+  const isCorrect = Boolean(selectedChoice?.isCorrect);
+  const effectiveTimedOut = timedOut && !isCorrect;
 
   const responseMs = Math.max(0, state.timeLimitMs - state.remainingMs);
   const remainingRatio =
     state.timeLimitMs > 0 ? state.remainingMs / state.timeLimitMs : 0;
 
   const basePoints = isCorrect ? 100 : 0;
-  const speedBonus = isCorrect ? Math.round(remainingRatio * 50) : 0;
+  const speedBonus = isCorrect && !timedOut ? Math.round(remainingRatio * 50) : 0;
   const hintPenalty = state.hintUsed && isCorrect ? 25 : 0;
   const nextCombo = isCorrect ? currentCombo + 1 : 0;
   const comboMultiplier = isCorrect
@@ -293,10 +296,10 @@ export function evaluateSniperSubmission(
 
   const inferredFsrsRating = inferFsrsRatingFromGameplay({
     isCorrect,
-    timedOut,
+    timedOut: effectiveTimedOut,
     replayCount: state.replayCount + Math.floor(state.focusReplayCount / 2),
     responseMs,
-    targetResponseMs: 7_500,
+    targetResponseMs: 8_500,
     comboStreak: nextCombo,
     hintUsed: state.hintUsed,
   });
@@ -307,8 +310,9 @@ export function evaluateSniperSubmission(
 
   const evaluation: SniperEvaluation = {
     isCorrect,
-    timedOut,
+    timedOut: effectiveTimedOut,
     selectedChoiceId: state.selectedChoiceId,
+    selectedText: selectedChoice?.text ?? null,
     correctChoiceId: correctChoice.id,
     correctText: correctChoice.text,
     accuracyPct: isCorrect ? 100 : 0,
@@ -325,7 +329,7 @@ export function evaluateSniperSubmission(
 
   return {
     ...state,
-    status: timedOut ? "timeout" : "submitted",
+    status: effectiveTimedOut ? "timeout" : "submitted",
     evaluation,
   };
 }

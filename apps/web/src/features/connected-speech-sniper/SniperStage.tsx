@@ -124,9 +124,14 @@ export function SniperStage({
   useEffect(() => {
     if (!currentClip || !engineRef.current) return;
     engineRef.current.load(currentClip);
+    const nextClip = safeClips[roundIndex + 1];
+    if (nextClip?.audioUrl) {
+      engineRef.current.preload(nextClip.audioUrl);
+    }
     warningBeepedRef.current = false;
     setShowWindowHighlight(false);
-  }, [currentClip]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentClip?.id]);
 
   const highlightRanges = useMemo<WaveformHighlightRange[]>(() => {
     if (!round) return [];
@@ -273,13 +278,19 @@ export function SniperStage({
     setMuted(soundFX.toggleMute());
   }, []);
 
-  const handleSelectChoice = useCallback((choiceId: string) => {
-    setRound((prev) => {
-      if (!prev || prev.status !== "playing") return prev;
-      soundFX.playTileClick();
-      return selectSniperChoice(prev, choiceId);
-    });
-  }, []);
+  const handleSelectChoice = useCallback(
+    (choiceId: string) => {
+      setRound((prev) => {
+        if (!prev || prev.status !== "playing") return prev;
+        if (prev.selectedChoiceId === choiceId) {
+          return evaluateSniperSubmission(prev, combo);
+        }
+        soundFX.playTileClick();
+        return selectSniperChoice(prev, choiceId);
+      });
+    },
+    [combo]
+  );
 
   const handleHint = useCallback(() => {
     setShowWindowHighlight(true);
@@ -634,32 +645,35 @@ export function SniperStage({
                 <span key={`b-${idx}`}>{w}</span>
               ))}
 
-              <span
-                className={`${styles.blankSlot} ${
-                  !isPlayingState && round.evaluation
-                    ? round.evaluation.isCorrect
-                      ? styles.blankCorrect
-                      : styles.blankWrong
-                    : selectedChoice
-                      ? styles.blankFilled
-                      : ""
-                }`.trim()}
-              >
-                {!isPlayingState && round.evaluation ? (
-                  <>
-                    {round.evaluation.isCorrect ? (
-                      <CheckCircle2 size={16} aria-hidden="true" />
-                    ) : (
-                      <XCircle size={16} aria-hidden="true" />
-                    )}
+              {!isPlayingState && round.evaluation ? (
+                round.evaluation.isCorrect ? (
+                  <span className={`${styles.blankSlot} ${styles.blankCorrect}`}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
                     <span>{round.evaluation.correctText}</span>
-                  </>
-                ) : selectedChoice ? (
-                  selectedChoice.text
+                  </span>
                 ) : (
-                  "___"
-                )}
-              </span>
+                  <>
+                    <span className={`${styles.blankSlot} ${styles.blankWrong}`}>
+                      <XCircle size={16} aria-hidden="true" />
+                      <span className={styles.blankStrike}>
+                        {round.evaluation.selectedText ?? "Hết giờ"}
+                      </span>
+                    </span>
+                    <span className={`${styles.blankSlot} ${styles.blankCorrect}`}>
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                      <span>{round.evaluation.correctText}</span>
+                    </span>
+                  </>
+                )
+              ) : (
+                <span
+                  className={`${styles.blankSlot} ${
+                    selectedChoice ? styles.blankFilled : ""
+                  }`.trim()}
+                >
+                  {selectedChoice ? selectedChoice.text : "___"}
+                </span>
+              )}
 
               {round.afterWords.map((w, idx) => (
                 <span key={`a-${idx}`}>{w}</span>

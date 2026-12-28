@@ -260,7 +260,6 @@ export function evaluateScrambleSubmission(
     const selectedId = state.selectedTileIds[pos];
     const tile = selectedId ? (tileById.get(selectedId) ?? null) : null;
     const isCorrect =
-      !timedOut &&
       tile !== null &&
       normalizeToken(tile.text) === normalizeToken(expected.text);
 
@@ -278,7 +277,8 @@ export function evaluateScrambleSubmission(
 
   const correctCount = slotResults.filter((s) => s.isCorrect).length;
   const totalExpected = expectedWords.length;
-  const isPerfect = !timedOut && correctCount === totalExpected;
+  const isPerfect = totalExpected > 0 && correctCount === totalExpected;
+  const effectiveTimedOut = timedOut && !isPerfect;
   const accuracyPct =
     totalExpected === 0 ? 0 : Math.round((correctCount / totalExpected) * 100);
 
@@ -292,7 +292,7 @@ export function evaluateScrambleSubmission(
     state.timeLimitMs > 0 ? state.remainingMs / state.timeLimitMs : 0;
 
   const basePoints = isPerfect ? 100 : Math.round(correctCount * 10);
-  const speedBonus = isPerfect ? Math.round(remainingRatio * 50) : 0;
+  const speedBonus = isPerfect && !timedOut ? Math.round(remainingRatio * 50) : 0;
   const hintPenalty = state.hintUsed && isPerfect ? 20 : 0;
   const nextCombo = isPerfect ? currentCombo + 1 : 0;
   const comboMultiplier = isPerfect
@@ -307,7 +307,7 @@ export function evaluateScrambleSubmission(
 
   const inferredFsrsRating = inferFsrsRatingFromGameplay({
     isCorrect: isPerfect,
-    timedOut,
+    timedOut: effectiveTimedOut,
     replayCount: state.replayCount,
     responseMs,
     targetResponseMs,
@@ -321,7 +321,7 @@ export function evaluateScrambleSubmission(
 
   const evaluation: ScrambleEvaluation = {
     isPerfect,
-    timedOut,
+    timedOut: effectiveTimedOut,
     correctCount,
     totalExpected,
     accuracyPct,
@@ -340,7 +340,7 @@ export function evaluateScrambleSubmission(
 
   return {
     ...state,
-    status: timedOut ? "timeout" : "submitted",
+    status: effectiveTimedOut ? "timeout" : "submitted",
     evaluation,
   };
 }

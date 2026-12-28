@@ -27,6 +27,8 @@
   background: var(--accent-primary);
   color: var(--accent-primary-fg);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+  user-select: none;
   transition: transform var(--motion-fast) var(--ease-snappy),
     filter var(--motion-fast) var(--ease-snappy);
 }
@@ -66,7 +68,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-block-size: 32px;
+  min-block-size: 36px;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
@@ -74,15 +76,22 @@
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
+  touch-action: manipulation;
+  user-select: none;
   transition: border-color var(--motion-fast) var(--ease-snappy),
     color var(--motion-fast) var(--ease-snappy),
-    background-color var(--motion-fast) var(--ease-snappy);
+    background-color var(--motion-fast) var(--ease-snappy),
+    transform var(--motion-fast) var(--ease-snappy);
 }
 
 .iconBtn:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text-primary);
   background: var(--bg-surface-3);
+}
+
+.iconBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .speedGroup {
@@ -96,7 +105,7 @@
 }
 
 .speedBtn {
-  min-block-size: 26px;
+  min-block-size: 30px;
   padding-inline: 8px;
   border-radius: 6px;
   font-family: var(--font-mono), "JetBrains Mono", monospace;
@@ -104,6 +113,8 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
+  touch-action: manipulation;
+  user-select: none;
   transition: background-color var(--motion-fast) var(--ease-snappy),
     color var(--motion-fast) var(--ease-snappy);
 }

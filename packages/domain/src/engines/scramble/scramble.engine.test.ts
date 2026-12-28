@@ -120,4 +120,18 @@ describe("Subtitle Scramble Engine", () => {
     expect(ranges[0]?.startRatio).toBeCloseTo(650 / 4000, 3);
     expect(ranges[0]?.endRatio).toBeCloseTo(1350 / 4000, 3);
   });
+
+  it("grades a fully assembled correct sentence as win even if buzzer fires", () => {
+    let state = createScrambleRound(sampleClip, { seed: "seed-a" });
+    for (let i = 0; i < 6; i++) {
+      state = selectTile(state, `w-${i}`);
+    }
+    state = tickScrambleTimer(state, state.timeLimitMs);
+    const done = evaluateScrambleSubmission(state, 2, { timedOut: true });
+    expect(done.status).toBe("submitted");
+    expect(done.evaluation?.isPerfect).toBe(true);
+    expect(done.evaluation?.timedOut).toBe(false);
+    expect(done.evaluation?.speedBonus).toBe(0);
+    expect(done.evaluation?.nextCombo).toBe(3);
+  });
 });

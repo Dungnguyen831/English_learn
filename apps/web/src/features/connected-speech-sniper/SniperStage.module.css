@@ -156,6 +156,8 @@
   color: var(--state-combo-fg);
   font-size: 13px;
   font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
   transition: transform var(--motion-fast) var(--ease-snappy),
     background var(--motion-fast) var(--ease-snappy);
 }
@@ -165,7 +167,7 @@
 }
 
 .focusBtn:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .phenomenonTag {
@@ -215,7 +217,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-inline-size: 112px;
+  min-inline-size: 100px;
   min-block-size: 40px;
   padding: 4px 14px;
   border-radius: var(--radius-sm);
@@ -251,6 +253,11 @@
   color: var(--state-wrong-fg);
 }
 
+.blankStrike {
+  text-decoration: line-through;
+  opacity: 0.9;
+}
+
 .hintBanner {
   display: flex;
   flex-wrap: wrap;
@@ -283,7 +290,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-block-size: 56px;
+  min-block-size: 54px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-default);
@@ -292,6 +299,8 @@
   text-align: start;
   font-size: 15.5px;
   font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
   box-shadow: inset 0 1px 0 var(--surface-top-highlight);
   transition: border-color var(--motion-fast) var(--ease-snappy),
     background var(--motion-fast) var(--ease-snappy),
@@ -614,11 +623,19 @@
 }
 
 @media (max-width: 480px) {
-  .choicesGrid {
-    grid-template-columns: 1fr;
-  }
-
   .exitLabel {
     display: none;
+  }
+
+  .choiceBtn {
+    min-block-size: 50px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 340px) {
+  .choicesGrid {
+    grid-template-columns: 1fr;
   }
 }
